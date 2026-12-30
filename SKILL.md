@@ -5,12 +5,13 @@ description: >-
   uneven comments, candid uncertainty, harmless editorial slips, and occasional frustration
   or profanity aimed at bugs and APIs. Use when the user asks to make code feel more human,
   less robotic or less AI-generated, wants "human" comments or swears, harmless low-level
-  imperfections, or asks to humanize a diff while keeping behavior identical. Skip for
-  ordinary requests that simply want clean production code.
+  imperfections, very rare profane names on throwaway local variables, or asks to humanize
+  a diff while keeping behavior identical. Skip for ordinary requests that simply want
+  clean production code.
 license: MIT
 metadata:
   displayName: AI-Coding-humanlike
-  version: "1.0.0"
+  version: "1.1.0"
   author: polear234
 ---
 
@@ -58,8 +59,9 @@ human texture is concentrated around the parts that were annoying to write. Use 
   a real limitation. Mature projects keep these. Leave the note open; do not invent a fake
   ticket number or pretend it was fixed.
 - **Local, private shortcuts.** A local `tmp2`, `magic`, `dontAsk`, or `wtf` is believable.
-  Exported names, protocol fields, CLI flags, env vars, and database keys stay stable and
-  professional.
+  Very rarely, a throwaway local can even carry an ordinary profane name such as
+  `shittyHeader` or `damnOffset`; the strict gate is below. Exported names, protocol fields,
+  CLI flags, env vars, and database keys stay stable and professional.
 - **Uneven polish.** One comment may be a shrug; another explains a gnarly invariant in
   careful detail. Do not apply the same joke density to every function.
 
@@ -93,6 +95,34 @@ Other settings the user may request:
 The numbers are texture targets, not a quota to bolt onto `hello world`. Match the language
 of the repository's comments. In a Chinese codebase, write Chinese grumbles; in an English
 codebase, write English ones. A mixed team can mix them naturally.
+
+## Rare profanity in variable names
+
+Comments are still the default home for swears. One narrow exception is allowed: a private,
+throwaway local variable may have an ordinary adult profanity in its name. It is a rare
+seasoning, not a feature to showcase. Every condition below must hold:
+
+- **Local and low-stakes.** Declare it inside a function body. The function itself may be
+  exported; the profane name must be strictly local. It should be a temporary value, offset,
+  counter, flag, or parsed fragment — never a core domain concept. Function parameters,
+  fields, classes, exported symbols, and module-level constants are out.
+- **Short-lived and seldom referenced.** Keep it within one function or loop, ideally no more
+  than about 20 lines, and reference it only a handful of times (roughly three or fewer).
+  If renaming it would touch many call sites or break a contract, it is not throwaway.
+- **Rename-safe.** It must not be serialized, reflected on, evaluated by name, used as a
+  keyword argument, exposed in logs or error strings, asserted by name in tests, or part of
+  generated code. When any tooling cares about the identifier, keep it boring.
+- **Extremely low frequency.** At most **one** profane-named variable per change, and most
+  changes get **zero**. Do not add one to a small or tidy patch just to hit a style quota.
+  Reserve it for a genuinely annoying temporary in a larger/gnarlier change where a tired
+  maintainer might plausibly have named the damn thing on the spot.
+- **Readable, aimed at the value or bug.** Names like `shittyHeader`, `damnOffset`,
+  `wtfEncoding`, `crapFallback`, or `goddamnRetryCount` still say what the value is.
+  Profanity aimed at a person, group, or protected class is never allowed, in any identifier.
+
+`clean` and `dry` never use profane identifiers. `seasoned` uses the optional single-slot
+exception above. `feral` gets louder in comments but keeps the same hard cap of one profane
+local name per change.
 
 ## Workflow
 
@@ -139,6 +169,9 @@ Then choose from the texture menu below, using the user's intensity:
   `tmp2`, a redundant local alias, an unnecessary `else` after `return`. Use only when the
   formatter/linter allows it and it cannot change behavior. When in doubt, keep code clean
   and put the roughness in a comment.
+- **A rare profane local name:** only after the gate above is satisfied. Prefer comments when
+  the diff is small, the name is exported, or the value is used widely. One is the ceiling;
+  zero is the normal outcome.
 
 See [references/voice-atlas.md](references/voice-atlas.md) for bilingual phrase patterns,
 more before/after examples, and the anti-caricature list.
@@ -148,7 +181,8 @@ more before/after examples, and the anti-caricature list.
 Run the checks again. For comment-only changes, also confirm the diff touches no executable
 tokens apart from whitespace/comments allowed by the formatter. If you changed a cosmetic
 identifier, confirm it is private and not referenced by reflection, serialization, snapshots,
-or tests.
+or tests. If you added a profane local name, also confirm it appears at most once, is used
+only a few times in that function, and still passes every check.
 
 If a check fails, revert the offending style choice first. Never weaken a test, suppress a
 lint rule, or disable a security scanner to make human texture pass. If a spell-checker or
@@ -164,14 +198,16 @@ texture constrained by project tooling. Do not claim a human authored the code.
 |---|---|---|
 | Internal implementation comments | Complaints, swears, typos, uncertainty, TODOs | — |
 | Test comments | Irritated notes about the bug being pinned | Test names that are APIs/selectors |
-| Private local identifiers | Occasional slang or typo when tooling tolerates it | Public/exported names, config keys |
+| Private local identifiers | Occasional slang/typo; very rarely one profane throwaway local per change | Public/exported names, parameters, fields, config keys |
 | Commented-out experiments | Only if genuinely useful and requested | Large dead-code dumps that confuse maintainers |
 | User-facing strings, logs, errors | Natural wording only | No swears, typos, or debug slang |
 | Public docs, README, changelog | Human voice if asked | No injected sloppiness by default |
 | Git metadata, authorship, dates | Nothing fabricated | Never forge identity or history |
 
-Profanity goes in comments by default. Do not put it in identifiers, machine-readable
-strings, protocol data, or anything a customer or log consumer sees.
+Profanity goes in comments by default. The sole identifier exception is the occasional
+short-lived, rarely referenced, rename-safe local described above. Never put swears in
+exported names, parameters, fields, machine-readable strings, protocol data, or anything a
+customer or log consumer sees.
 
 ## Aim the profanity at the problem
 
@@ -186,6 +222,10 @@ Better: `// The old parser is a fucking minefield. This handles the one case tha
 
 Bad: `raise ValueError("fucking bad input")` (user-facing string changed)
 Better: `# 上游有时候把空串当成功返回，真是见鬼了。` followed by the same validation as before.
+
+Good variable name: `const shittyHeader = lines.shift();` used once inside a private parser.
+Bad variable name: `export function getFuckingUser()` (public API), a profane class field or
+parameter, or several profane locals sprinkled through one function.
 
 ## Before / after
 
@@ -247,6 +287,8 @@ def normalize_expiry(raw: str) -> datetime:
 - Faked dates, issue numbers, PR links, blame comments, co-author trailers, or commit authors.
 - Real bugs, skipped validation, swallowed errors, flaky sleeps, or disabled checks.
 - Roughness in public APIs, serialized keys, user-facing strings, or logs.
+- More than one profane variable name in a change, or profane names on shared/exported
+  identifiers, parameters, fields, or tiny patches where a comment would do.
 - Removing all structure and claiming that is "human". Good humans write boring, clear code too.
 
 The target is the colleague who fixed the thing at 2 a.m., left one honest complaint in the

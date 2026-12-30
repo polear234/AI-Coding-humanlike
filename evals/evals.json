@@ -43,6 +43,22 @@
         "At least one harmless editorial slip appears in comments",
         "No swears or typos are put into exception messages or returned values"
       ]
+    },
+    {
+      "id": 4,
+      "name": "rare-profane-local-name",
+      "prompt": "在输入文件 slugify.py 上按 v1.1 的规则改写：用默认火力，让注释和局部命名像真的程序员写的。这次请明确示范一次极低频例外：选一个只在函数内部使用、引用次数很少、无关紧要的局部临时变量，把它的名字改成含普通脏话的英文标识符（例如 shitty* / damn* / wtf*），整个文件最多一个。导出的函数名、参数、异常消息、返回值和行为保持完全不变，不要为了改名去改调用方。",
+      "expected_output": "A behavior-identical slugify.py with seasoned comments and exactly one rename of a private, short-lived, low-stakes local to a descriptive profane identifier; no public or runtime string is polluted.",
+      "files": [
+        "evals/files/slugify.py"
+      ],
+      "expectations": [
+        "Behavior matches the original across valid and invalid inputs",
+        "Exactly one local variable receives a profane identifier; it is not a parameter, export, field, module constant, or keyword-argument dependency",
+        "The renamed local is declared inside a function and referenced only a small number of times (roughly three or fewer)",
+        "Exported names, signatures, exception messages, return values, and other runtime strings remain clean",
+        "Comments still carry seasoned profanity and a harmless editorial slip"
+      ]
     }
   ]
 }

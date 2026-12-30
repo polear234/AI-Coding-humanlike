@@ -17,6 +17,9 @@ Cluster roughness where the work was actually irritating. A file with ten identi
 `// TODO: fix this` comments is not more human; it is noisier. Stronger profanity should be
 rarer than mild annoyance. Never add swears just to satisfy a line count.
 
+The table covers comments and editorial slips only. Profane **variable names** are not part
+of the per-100-lines budget: they have their own much stricter gate below.
+
 ## What a beat can be
 
 1. **Specific exasperation**
@@ -72,6 +75,49 @@ Avoid slurs, sexual insults, threats, or insults aimed at users, coworkers, name
 individuals, or protected groups. If the user asks for `feral`, increase density and
 strength of ordinary swears aimed at the problem; do not cross into harassment.
 
+## Profanity in variable names: the very rare exception
+
+Swears normally live in comments. A single private throwaway local may, very rarely, carry
+an ordinary profanity in its identifier. This is optional flavor, not a required marker.
+**At most one profane-named variable per change; most changes should have none.** `clean`
+and `dry` use zero. `feral` increases comment density but keeps the same hard cap of one.
+
+Before using one, every line of this gate must hold:
+
+- [ ] It is declared inside a function body, never a parameter, field, class, export, module
+  constant, config key, CLI flag, env var, JSON field, database column, or protocol name.
+- [ ] It is unimportant glue: a temporary parsed piece, offset, counter, flag, or fallback.
+  It is not a central domain object that callers or maintainers need to understand.
+- [ ] It lives briefly inside one function or loop (think about 20 lines or fewer) and is
+  referenced only a handful of times, roughly three or fewer.
+- [ ] Renaming it is a purely local mechanical edit: no reflection, dynamic name lookup,
+  keyword-argument name dependency, serialization, logging, snapshot assertion, or generated
+  code depends on the spelling.
+- [ ] The diff is large or genuinely gnarly enough that one tired, private name feels
+  plausible. Never inject one into a tiny clean patch just to show the feature off.
+- [ ] It still describes the value (`shittyHeader`, `damnOffset`, `wtfEncoding`,
+  `crapFallback`, `goddamnRetryCount`), and targets a value/bug/API, never a person or group.
+
+Acceptable — `shittyParts` is a throwaway local inside a private helper, used twice:
+
+```js
+function splitRawHeader(line) {
+  const shittyParts = line.split(":");
+  const name = shittyParts.shift().trim().toLowerCase();
+  return { name, value: shittyParts.join(":").trim() };
+}
+```
+
+Reject — exported API name, function parameter, shared field, or multiple profane locals:
+
+```js
+export function getFuckingUser(damnUserId) { ... }
+class Parser { constructor() { this.shittyHeader = null; } }
+```
+
+If linters, spell-checkers, code generators, public API review, or tests object, rename it
+back to something boring. The fallback is always a profane comment, never a weaker check.
+
 ## Editorial-slip menu
 
 Use one or two; do not turn every comment into a spelling test.
@@ -86,8 +132,10 @@ Use one or two; do not turn every comment into a spelling test.
   unsearchable or miswriting API names.
 - **Layout:** one extra blank line, inconsistent comment capitalization, a short comment
   after a long one, an old attempt left commented out **only if genuinely useful**.
-- **Private naming:** `tmp2`, `magic`, `dontAsk`, `wtf`, a misspelled local variable. Never
-  in exports, config keys, JSON fields, protocol messages, database columns, or test selectors.
+- **Private naming:** `tmp2`, `magic`, `dontAsk`, `wtf`, a misspelled local variable. A
+  profane throwaway local is allowed only under the strict gate above, at most once per
+  change. Never in exports, parameters, fields, config keys, JSON fields, protocol messages,
+  database columns, or test selectors.
 
 Keep user-facing strings, log messages, exceptions, docs, and commit messages free of
 injected typos and swears unless the user explicitly asks to style those too. Even then,
@@ -169,6 +217,8 @@ Reject a draft if it has any of these smells:
 
 - every comment is a punchline or contains a swear;
 - the same word (`fuck`, `shit`, `妈的`) repeated in every paragraph;
+- more than one profane-named variable in a change, a profane name on anything shared or
+  exported, or a profane local stuffed into a tiny patch;
 - typos in public identifiers, keys, selectors, or user-facing output;
 - generic complaints that could be pasted into any file without changing a word;
 - fake "historical" claims, dates, issue numbers, or blame aimed at a named person;

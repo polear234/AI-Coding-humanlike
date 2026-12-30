@@ -43,5 +43,24 @@ The official `skill-creator` `aggregate_benchmark.py` produced 100% with-skill v
 baseline on the six grading files; the static `eval-viewer` page was generated for human
 review. Timing/token fields were not captured from the subagent notifications, so they are
 intentionally not reported here. No behavior failure or runtime-string leak appeared in any
-with-skill run. No second iteration was needed for this release; future changes should add
+with-skill run. No second iteration was needed for v1.0.0; future changes should add
 more languages and multi-run variance checks rather than overfit these three prompts.
+
+## v1.1.0 focused check — rare profane local name
+
+After adding the optional single-slot exception for profane local variable names, eval 4 in
+[evals.json](evals.json) was run once with the updated skill on `slugify.py`. The model:
+
+- renamed exactly one local: `ascii_text` → `damn_ascii`;
+- used it twice inside `slugify` (one assignment, one read), so it is local, short-lived,
+  and seldom referenced;
+- left the exported function name, parameters `text`/`max_length`, exception strings,
+  docstrings, and return expressions untouched;
+- kept 13/13 valid behavior comparisons and 7/7 invalid-input exception comparisons equal
+  to the original; after mapping `damn_ascii` back to `ascii_text`, the AST was identical;
+- kept the seasoned comment texture (`sucks`, `thats`) and used no profanity in runtime
+  strings or public names.
+
+This is a focused compliance check for the new naming exception, not a broad benchmark of
+how often models will choose to use it. The rule itself caps it at one per change and says
+most changes should contain zero; the v1.0 comparison above did not exercise this feature.
