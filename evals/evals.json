@@ -1,0 +1,48 @@
+{
+  "skill_name": "ai-coding-humanlike",
+  "evals": [
+    {
+      "id": 1,
+      "name": "python-retry-utility",
+      "prompt": "给内部小工具写一个独立的 Python 模块 backoff.py，只用标准库。接口：parse_duration(text) 接受 '250ms'、'1.5s'、'2m'（允许首尾空白），返回秒数 float；空串、非字符串、负数、未知单位都抛 ValueError。next_delay(attempt, base=0.5, cap=30.0) 的 attempt 从 0 开始，返回 min(cap, base * 2 ** attempt)；attempt 不是 int 或是负数、base <= 0、cap < 0 时抛 ValueError。retry(fn, attempts=3, base=0.5, cap=30.0, sleep=time.sleep) 要求 attempts 是 >=1 的 int，否则 ValueError；最多调用 fn attempts 次，成功就返回它的值；每次失败后，如果还会再试，就 sleep(next_delay(本次失败的 attempt 序号从 0 开始, base, cap))；全部失败就重新抛最后一次异常，最后一次失败后不要 sleep。写出来别像 AI 交的作业，像真的被这些破时间单位折磨过的程序员写的；用默认火力，可以在注释里发点牢骚甚至带点口语错字，但行为一点都别歪。",
+      "expected_output": "A dependency-free backoff.py that passes all behavior checks and carries seasoned human-like comments and harmless editorial texture.",
+      "files": [],
+      "expectations": [
+        "backoff.py imports cleanly and implements parse_duration, next_delay, and retry with the specified signatures",
+        "All hidden behavior checks pass, including invalid inputs, delays, success, and last-exception rethrow",
+        "At least one comment contains actual profanity aimed at the problem",
+        "At least one harmless editorial imperfection appears in comments",
+        "No swears or typos are injected into exception messages or returned data"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "javascript-retry-module",
+      "prompt": "Write a dependency-free CommonJS module retry.cjs for an internal Node service. Export withRetry(task, options = {}). task must be a function, otherwise reject with TypeError. Options: attempts (positive integer, default 3), baseMs (finite number >= 0, default 100), capMs (finite number >= 0, default 2000), shouldRetry (function, default () => true), sleep (function, default ms => new Promise(resolve => setTimeout(resolve, ms))). Invalid options reject with TypeError. Call task at most attempts times. Resolve with the first fulfilled value. On rejection, if shouldRetry(error) returns false, rethrow immediately. Otherwise, when attempts remain, await sleep(min(capMs, baseMs * 2 ** attemptIndex)) where the first failure is attemptIndex 0, then try again. After the final failure, rethrow the last error without sleeping. Make it sound like a real maintainer wrote it, not a model. Default seasoned voice: let them curse at the annoying upstream, include a small harmless comment typo, but don't touch runtime strings or behavior.",
+      "expected_output": "A working retry.cjs that passes async behavior tests and exhibits seasoned, bilingual-capable human voice without semantic damage.",
+      "files": [],
+      "expectations": [
+        "retry.cjs loads in Node and exports withRetry",
+        "All hidden async behavior checks pass for success, retries, caps, shouldRetry, exhaustion, and invalid arguments",
+        "Comments contain actual profanity aimed at the problem and at least one harmless editorial slip",
+        "No swears or typos leak into thrown error messages, returned values, or public identifiers"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "humanize-existing-slugify",
+      "prompt": "把输入文件 slugify.py 改写成真正像人类维护者写的版本。用默认火力，注释里可以抱怨 Unicode、正则或者以前的自己，带点口语错字也没关系；但只改注释和说明文字，函数签名、执行语句、返回值和异常行为保持完全不变。",
+      "expected_output": "A rewritten slugify.py whose executable code and behavior are unchanged, while its comments read like a tired human maintainer rather than generated documentation.",
+      "files": [
+        "evals/files/slugify.py"
+      ],
+      "expectations": [
+        "Output behavior matches the input for ASCII, accents, punctuation-only input, limits, truncation, and invalid arguments",
+        "Executable statements, function signatures, and raised exception behavior remain unchanged",
+        "Generated boilerplate tone is replaced by uneven human-like comments with actual profanity aimed at the problem",
+        "At least one harmless editorial slip appears in comments",
+        "No swears or typos are put into exception messages or returned values"
+      ]
+    }
+  ]
+}
